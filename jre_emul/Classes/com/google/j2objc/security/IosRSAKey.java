@@ -339,14 +339,11 @@ public abstract class IosRSAKey implements RSAKey, Key {
       }
 
       // Store key in keychain.
-      // Set kSecAttrAccessible to Always, since this fails when the app launches before the phone
-      // is unlocked (b/72042384).
-#pragma clang diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-      // Set kSecAttrAccessible to Always, since this fails when the app launches before the phone
-      // is unlocked (b/72042384).
-      keyQuery[(id)kSecAttrAccessible] = (id)kSecAttrAccessibleAlways;
-#pragma clang diagnostic pop
+      // KWI: kSecAttrAccessibleAlways is deprecated and keeps the key readable while the device is
+      // locked and in backups (MPOS-28136). AfterFirstUnlockThisDeviceOnly still allows background
+      // use once the device has been unlocked after boot (b/72042384), and keeps the key on this
+      // device.
+      keyQuery[(id)kSecAttrAccessible] = (id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
       keyQuery[(id)kSecAttrCanDecrypt] = (id)kCFBooleanTrue;
       keyQuery[(id)kSecAttrCanDerive] = (id)kCFBooleanTrue;
       keyQuery[(id)kSecAttrCanEncrypt] = (id)kCFBooleanTrue;
